@@ -1,0 +1,13 @@
+{% extends "base.html.j2" %}
+{% block head %}
+{% if bibles|length == 1 %}<meta http-equiv="refresh" content="0; url=/{{ bibles[0].id }}/">{% endif %}
+{% endblock %}
+{% block header %}{% endblock %}
+{% block main %}
+<h1 class="page-title">{{ t.site_title }}</h1>
+<ul class="bible-list" aria-label="{{ t.bibles }}">
+  {% for b in bibles %}
+  <li><a href="/{{ b.id }}/">{{ b.name }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

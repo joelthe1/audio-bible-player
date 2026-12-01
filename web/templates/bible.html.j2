@@ -1,0 +1,21 @@
+{% extends "base.html.j2" %}
+{% block title %}{{ bible.name }}{% endblock %}
+{% block main %}
+<h1 class="page-title">{{ bible.name }}</h1>
+<nav aria-label="{{ t.books }}">
+  <ul class="book-list">
+    {% for book in bible.books %}
+    <li>
+      <details id="{{ book.slug }}" name="books">
+        <summary><span lang="{{ book.name_lang }}">{{ book.name }}</span></summary>
+        <ol class="chapter-grid">
+          {% for ch in book.chapters %}
+          <li>{% if ch.available %}<a href="{{ ch.url }}" aria-label="{{ book.name }} {{ ch.n }}">{{ ch.n }}</a>{% else %}<span aria-disabled="true">{{ ch.n }}</span>{% endif %}</li>
+          {% endfor %}
+        </ol>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endblock %}

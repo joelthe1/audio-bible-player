@@ -1,0 +1,48 @@
+{% extends "base.html.j2" %}
+{% block title %}{{ book.name }} {{ chapter.n }} · {{ bible.name }}{% endblock %}
+{% block head %}
+{% if next %}<link rel="prefetch" href="{{ next.url }}">{% endif %}
+{% endblock %}
+{% block header %}
+<nav class="crumbs">
+  <a href="/{{ bible.id }}/">{{ bible.name }}</a>
+  <span aria-hidden="true">/</span>
+  <a href="/{{ bible.id }}/#{{ book.slug }}" lang="{{ book.name_lang }}">{{ book.name }}</a>
+</nav>
+{% endblock %}
+{% block main %}
+<article class="chapter" data-chapter="{{ data.id }}">
+  <h1 class="chapter-title"><span lang="{{ book.name_lang }}">{{ book.name }}</span> <span class="chapter-number">{{ chapter.n }}</span></h1>
+
+  <div class="chapter-play">
+    <button type="button" class="big-play" data-action="play-chapter" aria-label="{{ t.play }}" hidden>
+      <svg aria-hidden="true"><use href="#i-play"/></svg>
+    </button>
+    {# Fallback for when JavaScript is unavailable. #}
+    <audio class="native-audio" controls preload="none">
+      <source src="{{ data.audio.webm }}" type='audio/webm; codecs="opus"'>
+      <source src="{{ data.audio.m4a }}" type="audio/mp4">
+      {{ t.no_audio }}
+    </audio>
+  </div>
+
+  {% if chapter.verses %}
+  <nav class="verses" aria-label="{{ t.verses }}">
+    <ol class="verse-grid">
+      {% for v, start in chapter.verses %}
+      <li><a href="#v{{ v }}" id="v{{ v }}" data-verse="{{ v }}" aria-label="{{ t.verse }} {{ v }}">{{ v }}</a></li>
+      {% endfor %}
+    </ol>
+  </nav>
+  {% endif %}
+
+  {# Reserved for chapter text in the future. #}
+
+  <nav class="chapter-nav">
+    {% if prev %}<a rel="prev" href="{{ prev.url }}" aria-label="{{ t.prev_chapter }}: {{ prev.title }}"><svg aria-hidden="true"><use href="#i-left"/></svg><span>{{ prev.title }}</span></a>{% else %}<span></span>{% endif %}
+    {% if next %}<a rel="next" href="{{ next.url }}" aria-label="{{ t.next_chapter }}: {{ next.title }}"><span>{{ next.title }}</span><svg aria-hidden="true"><use href="#i-right"/></svg></a>{% endif %}
+  </nav>
+
+  <script type="application/json" class="chapter-data">{{ data|tojson }}</script>
+</article>
+{% endblock %}

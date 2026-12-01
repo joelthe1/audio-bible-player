@@ -1,0 +1,20 @@
+{
+  "site_title": "Audio Bible",
+  "bibles": "Bibles",
+  "books": "Books",
+  "chapter": "Chapter",
+  "verse": "Verse",
+  "verses": "Verses",
+  "play": "Play",
+  "pause": "Pause",
+  "back": "Back 10 seconds",
+  "forward": "Forward 10 seconds",
+  "prev_verse": "Previous verse",
+  "next_verse": "Next verse",
+  "prev_chapter": "Previous chapter",
+  "next_chapter": "Next chapter",
+  "speed": "Playback speed",
+  "seek": "Position",
+  "player": "Player",
+  "no_audio": "Your browser cannot play this audio."
+}

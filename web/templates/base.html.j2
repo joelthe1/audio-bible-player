@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{{ t.site_title }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ assets.css }}">
+  <script type="module" src="{{ assets.js }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/><text x="12" y="15.5" font-size="7.5" font-family="system-ui,sans-serif" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">10</text></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4"/><text x="12" y="15.5" font-size="7.5" font-family="system-ui,sans-serif" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">10</text></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 6h2v12H7zM19 6.5v11a.8.8 0 0 1-1.24.67L10 13a1.2 1.2 0 0 1 0-2l7.76-5.17A.8.8 0 0 1 19 6.5z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 6h2v12h-2zM5 6.5v11a.8.8 0 0 0 1.24.67L14 13a1.2 1.2 0 0 0 0-2L6.24 5.83A.8.8 0 0 0 5 6.5z"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    {% block header %}<a class="home" href="/">{{ t.site_title }}</a>{% endblock %}
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% block main %}{% endblock %}
+  </main>
+
+  {# Persistent player, enhanced by JS. Kept outside <main> so it survives in-page navigation. #}
+  <section id="player" class="player" aria-label="{{ t.player }}" hidden
+           data-t-play="{{ t.play }}" data-t-pause="{{ t.pause }}"
+           data-t-prev-verse="{{ t.prev_verse }}" data-t-next-verse="{{ t.next_verse }}"
+           data-t-prev-chapter="{{ t.prev_chapter }}" data-t-next-chapter="{{ t.next_chapter }}">
+    <div class="player-inner">
+      <a class="player-title" href="#"><span data-role="title"></span><span data-role="verse" aria-live="polite"></span></a>
+      <div class="player-time">
+        <span data-role="current">0:00</span>
+        <input type="range" data-role="seek" min="0" max="0" step="0.1" value="0" aria-label="{{ t.seek }}">
+        <span data-role="duration">0:00</span>
+      </div>
+      <div class="player-controls">
+        <button type="button" class="speed" data-action="speed" aria-label="{{ t.speed }}">1×</button>
+        <button type="button" data-action="prev-verse" aria-label="{{ t.prev_verse }}" title="{{ t.prev_verse }}"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button type="button" data-action="back" aria-label="{{ t.back }}" title="{{ t.back }}"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <button type="button" class="toggle" data-action="toggle" aria-label="{{ t.play }}"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button type="button" data-action="forward" aria-label="{{ t.forward }}" title="{{ t.forward }}"><svg aria-hidden="true"><use href="#i-forward"/></svg></button>
+        <button type="button" data-action="next-verse" aria-label="{{ t.next_verse }}" title="{{ t.next_verse }}"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

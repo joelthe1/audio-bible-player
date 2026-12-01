@@ -1,0 +1,9 @@
+.DS_Store
+/dist/
+/node_modules/
+/.venv/
+__pycache__/
+*.pyc
+# Audio sources stay out of git; only per-Bible config is tracked.
+/data/*/*
+!/data/*/bible.json
