@@ -26,6 +26,33 @@ Useful build flags:
 | `--jobs N` | parallel encoders (default: CPU count) |
 | `-v` | list every skipped/odd source file |
 
+## Offline & install
+
+- A service worker (`web/src/sw.ts` → `dist/sw.js`) precaches the app shell for each build: home,
+  Bible indexes, manifests, assets, icons, `/storage/` and `/offline/`.
+- Audio is **only** saved when the user taps a download button (chapter, book or whole Bible).
+  One format per device (Opus, or AAC where Opus isn't supported) plus the chapter page are
+  stored in Cache Storage; the service worker serves them with Range support.
+- Audio URLs carry the encode key (`?v=…`). When a chapter is re-encoded or the site is rebuilt,
+  downloaded chapters are refreshed in the background the next time the app is online.
+- `/storage/` shows usage and lets you remove downloads.
+- Installable as a PWA (`manifest.webmanifest`; icons generated from `assets/icon.png`).
+
+## Tests
+
+```sh
+npx playwright install chromium webkit firefox   # once
+npm test                                         # all engines
+npx playwright test --project=firefox            # one engine
+npm run typecheck
+```
+
+The suite generates a tiny dataset (`tests/make_fixtures.py` → `tests/.work/`), builds it, and
+tests browsing, playback, verse navigation, downloads, offline playback with seeking,
+auto-advance offline, removal, background refresh of stale downloads and installability.
+Offline tests stop the test's own server in addition to `setOffline()`, because Playwright's
+offline emulation doesn't cover service-worker requests in every engine.
+
 ## Adding a Bible
 
 Create `data/<Name>/` with audio in either layout, plus an optional `bible.json`:
@@ -64,11 +91,15 @@ dist/
   <bible>/audio/<book>/<ch>.webm     Opus 32 kbps mono
   <bible>/audio/<book>/<ch>.m4a      AAC 56 kbps mono (fallback)
   <bible>/audio/<book>/<ch>.json     duration + verse start times; also the encode cache key
-  assets/                            app.js, app.css
+  assets/                            app.js, app.css, icons/
+  sw.js, manifest.webmanifest        service worker, PWA manifest
+  storage/, offline/                 downloads page, offline fallback
 ```
 
 ## Layout
 
 - `audiobible/` – Python build: source scanning (`sources.py`), encoding (`audio.py`),
   page rendering (`site.py`), local server with Range support (`serve.py`).
-- `web/` – templates (Jinja2), TypeScript player (`src/`), CSS, i18n and book names.
+- `web/` – templates (Jinja2), TypeScript (`src/`: player, navigation, downloads, service worker),
+  CSS, i18n and book names.
+- `tests/` – Playwright end-to-end tests.

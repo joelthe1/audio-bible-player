@@ -1,0 +1,10 @@
+{% extends "base.html.j2" %}
+{% block title %}{{ t.offline }} · {{ t.site_title }}{% endblock %}
+{% block main %}
+<div class="offline-page">
+  <svg aria-hidden="true"><use href="#i-offline"/></svg>
+  <h1 class="page-title">{{ t.offline }}</h1>
+  <p>{{ t.offline_hint }}</p>
+  <p><a href="/storage/">{{ t.storage }}</a></p>
+</div>
+{% endblock %}

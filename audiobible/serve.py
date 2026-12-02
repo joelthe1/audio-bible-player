@@ -77,10 +77,15 @@ class Handler(SimpleHTTPRequestHandler):
             super().log_message(format, *args)
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128  # default of 5 drops connections when browsers open many at once
+
+
 def serve(directory: Path, host: str, port: int) -> None:
     if not directory.exists():
         raise SystemExit(f"{directory} does not exist — run `uv run build` first")
-    server = ThreadingHTTPServer((host, port), partial(Handler, directory=str(directory)))
+    server = Server((host, port), partial(Handler, directory=str(directory)))
     print(f"Serving {directory} at http://{host}:{port}/  (Ctrl+C to stop)")
     try:
         server.serve_forever()

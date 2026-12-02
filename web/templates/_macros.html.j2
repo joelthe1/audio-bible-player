@@ -1,0 +1,10 @@
+{# Download button; state/labels are filled in by JS (hidden without JS). #}
+{% macro dl_button(kind, bible=None, book=None, with_size=False) %}
+<button type="button" class="dl dl-{{ kind }}" data-dl="{{ kind }}"{% if bible %} data-bible="{{ bible }}"{% endif %}{% if book %} data-book="{{ book }}"{% endif %} hidden>
+  <span class="dl-glyph">
+    <svg class="dl-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><circle class="dl-progress" cx="18" cy="18" r="16" pathLength="100"/></svg>
+    <svg class="dl-icon" aria-hidden="true"><use href="#i-download"/></svg>
+  </span>
+  {% if with_size %}<span class="dl-size"></span>{% endif %}
+</button>
+{% endmacro %}

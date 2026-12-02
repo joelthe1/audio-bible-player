@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
+    "test": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "esbuild": "^0.28.2",
     "typescript": "^5.6.0"
   }

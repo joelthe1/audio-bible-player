@@ -61,11 +61,27 @@ svg { width: 1.5rem; height: 1.5rem; fill: currentColor; flex: none; }
 }
 
 .site-header {
-  padding-top: 1.25rem;
+  padding-top: 1rem;
   min-height: 3rem;
   color: var(--muted);
   font-size: 0.9375rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
+.header-start { flex: 1; min-width: 0; }
+
+.storage-link, .offline-indicator {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+}
+.storage-link:hover { background: var(--tile); }
+.storage-link svg, .offline-indicator svg { width: 1.25rem; height: 1.25rem; }
+.offline-indicator { display: none; }
+body.is-offline .offline-indicator { display: grid; }
 
 .site-header a { text-decoration: none; }
 .site-header a:hover { color: var(--text); }
@@ -142,6 +158,17 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
   transition: background-color 0.15s, color 0.15s;
 }
 .chapter-grid span { opacity: 0.35; }
+.chapter-grid a, .chapter-nav a { position: relative; }
+.chapter-grid a.saved::after {
+  content: "";
+  position: absolute;
+  bottom: 0.3rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.chapter-grid a.unavailable, .chapter-nav a.unavailable { opacity: 0.35; }
 .chapter-grid a:hover, .verse-grid a:hover { background: var(--line); }
 
 /* ---- chapter page ----------------------------------------------------------- */
@@ -151,8 +178,28 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .chapter-title { font-size: 2.5rem; margin: 2rem 0 1.75rem; line-height: 1.2; }
 .chapter-number { color: var(--muted); }
 
-.chapter-play { display: flex; justify-content: center; margin-bottom: 2.5rem; }
-.native-audio { width: 100%; }
+.chapter-play {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+.chapter-play .big-play { grid-column: 2; }
+.chapter-play .dl-chapter { grid-column: 3; justify-self: start; }
+.native-audio { grid-column: 1 / -1; width: 100%; }
+.big-play[aria-disabled="true"] { opacity: 0.35; cursor: default; box-shadow: none; }
+
+.offline-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  margin: -1.5rem 0 2rem;
+}
+.offline-note svg { width: 1.125rem; height: 1.125rem; }
 
 .big-play {
   width: 5rem;
@@ -191,6 +238,100 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 }
 .chapter-nav a:hover { color: var(--text); }
 .chapter-nav svg { width: 1.25rem; height: 1.25rem; }
+
+/* ---- downloads ------------------------------------------------------------- */
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dl {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 1.5rem;
+  --p: 0;
+}
+.dl:hover { color: var(--text); }
+.dl-size { padding-right: 0.75rem; }
+.dl:has(.dl-size) { background: var(--tile); }
+.dl:has(.dl-size):hover { background: var(--line); }
+
+.dl-glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.dl-glyph .dl-icon { width: 1.25rem; height: 1.25rem; }
+.dl-ring { position: absolute; inset: 0.25rem; width: auto; height: auto; transform: rotate(-90deg); fill: none; }
+.dl-ring circle { stroke: transparent; stroke-width: 2.5; }
+.dl[data-state="loading"] .dl-ring circle:first-child { stroke: var(--line); }
+.dl-ring .dl-progress {
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--p));
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.2s;
+}
+.dl[data-state="loading"] .dl-progress { stroke: var(--accent); }
+.dl[data-state="loading"], .dl[data-state="done"] { color: var(--accent); }
+.dl.partial .dl-icon { color: var(--accent); }
+
+.book-tools { display: flex; justify-content: flex-end; padding-bottom: 0.75rem; }
+
+.book-list summary > span:first-child { flex: 1; }
+.mark { width: 0.5rem; height: 0.5rem; margin-right: 0.875rem; border-radius: 50%; }
+.mark[data-state="done"] { background: var(--accent); }
+.mark[data-state="partial"] { border: 1.5px solid var(--accent); }
+
+/* ---- storage & offline pages --------------------------------------------------- */
+
+.usage { margin-bottom: 2rem; }
+.meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--accent); min-width: 2px; }
+.usage-text, .hint, .empty { color: var(--muted); font-size: 0.9375rem; }
+
+.storage-bible { margin-bottom: 2rem; }
+.storage-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.storage-head h2 { font-family: var(--serif); font-weight: 500; font-size: 1.375rem; margin: 0.5rem 0; }
+.storage-books li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.storage-books .name { flex: 1; }
+.storage-books .meta { color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+
+.icon-button, .text-button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+}
+.icon-button { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; }
+.icon-button svg { width: 1.25rem; height: 1.25rem; }
+.icon-button:hover, .text-button:hover { color: var(--text); background: var(--tile); }
+.text-button { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.5rem 0.875rem; border-radius: 1.5rem; }
+.text-button svg { width: 1.25rem; height: 1.25rem; }
+
+.offline-page { text-align: center; padding-top: 3rem; color: var(--muted); }
+.offline-page svg { width: 3rem; height: 3rem; }
+.offline-page h1 { color: var(--text); margin-bottom: 0.5rem; }
 
 /* ---- player ------------------------------------------------------------- */
 

@@ -1,5 +1,6 @@
 import { chapterDataFor } from "./pages";
 import type { ChapterData } from "./types";
+import { audioFormat, setAudioFormat } from "./util";
 
 const STORE_LAST = "ab:last";
 const STORE_RATE = "ab:rate";
@@ -172,8 +173,7 @@ export class Player {
   }
 
   private pickSource(data: ChapterData): string {
-    const opus = this.audio.canPlayType('audio/webm; codecs="opus"');
-    return opus === "probably" ? data.audio.webm : data.audio.m4a;
+    return data.audio[audioFormat()];
   }
 
   private setRate(rate: number): void {
@@ -256,9 +256,13 @@ export class Player {
       this.renderState();
       if (!(await this.goChapter("next", true))) this.emit();
     });
+    a.addEventListener("playing", () => {
+      // The AAC fallback worked: use AAC on this device from now on (also for downloads).
+      if (this.triedFallback && a.src.includes(".m4a")) setAudioFormat("m4a");
+    });
     a.addEventListener("error", () => {
-      // If Opus failed despite canPlayType, retry once with AAC.
-      if (this.current && !this.triedFallback && a.src.endsWith(".webm")) {
+      // If Opus failed despite canPlayType (and not just because we're offline), retry with AAC.
+      if (this.current && !this.triedFallback && navigator.onLine && a.src.includes(".webm")) {
         this.triedFallback = true;
         const t = this.time;
         const wasPlaying = !a.paused;

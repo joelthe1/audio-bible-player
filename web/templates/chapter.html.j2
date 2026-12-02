@@ -1,4 +1,5 @@
 {% extends "base.html.j2" %}
+{% from "_macros.html.j2" import dl_button %}
 {% block title %}{{ book.name }} {{ chapter.n }} · {{ bible.name }}{% endblock %}
 {% block head %}
 {% if next %}<link rel="prefetch" href="{{ next.url }}">{% endif %}
@@ -18,6 +19,7 @@
     <button type="button" class="big-play" data-action="play-chapter" aria-label="{{ t.play }}" hidden>
       <svg aria-hidden="true"><use href="#i-play"/></svg>
     </button>
+    {{ dl_button("chapter") }}
     {# Fallback for when JavaScript is unavailable. #}
     <audio class="native-audio" controls preload="none">
       <source src="{{ data.audio.webm }}" type='audio/webm; codecs="opus"'>
@@ -25,6 +27,7 @@
       {{ t.no_audio }}
     </audio>
   </div>
+  <p class="offline-note" role="status" hidden><svg aria-hidden="true"><use href="#i-offline"/></svg> {{ t.not_downloaded }}</p>
 
   {% if chapter.verses %}
   <nav class="verses" aria-label="{{ t.verses }}">

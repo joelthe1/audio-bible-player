@@ -1,5 +1,8 @@
+import { bindBiblePage, bindDownloadButton, isOffline, markTiles, onConnectivity } from "./dlui";
+import { downloads } from "./downloads";
 import { fetchPage, parse, readChapterData } from "./pages";
 import { Player } from "./player";
+import { bindStoragePage } from "./storage";
 import type { ChapterData } from "./types";
 
 const player = new Player(document.getElementById("player")!);
@@ -11,6 +14,8 @@ function bindPage(): void {
   unbindPage?.();
   unbindPage = null;
   const main = document.getElementById("main")!;
+  const cleanups: (() => void)[] = [];
+  unbindPage = () => cleanups.forEach((fn) => fn());
 
   // Bible page: open the book named in the hash (e.g. /osti/#mat).
   const id = decodeURIComponent(location.hash.slice(1));
@@ -21,7 +26,11 @@ function bindPage(): void {
   }
 
   const data = readChapterData(main);
-  if (data) unbindPage = bindChapter(main, data);
+  if (data) cleanups.push(bindChapter(main, data));
+  cleanups.push(bindStoragePage(main));
+  let alive = true;
+  cleanups.push(() => { alive = false; });
+  bindBiblePage(main).then((fn) => (alive ? cleanups.push(fn) : fn()));
 }
 
 function bindChapter(main: HTMLElement, data: ChapterData): () => void {
@@ -38,8 +47,12 @@ function bindChapter(main: HTMLElement, data: ChapterData): () => void {
     return m ? Number(m[1]) : null;
   };
 
+  const unavailable = () => isOffline() && !downloads.has(data.url) && player.current?.id !== data.id;
+  const note = main.querySelector<HTMLElement>(".offline-note");
+
   big.addEventListener("click", () => {
     if (player.current?.id === data.id) return player.toggle();
+    if (unavailable()) return;
     const hv = hashVerse();
     player.load(data, { autoplay: true, start: hv !== null ? verseStart(hv) : undefined });
   });
@@ -51,8 +64,12 @@ function bindChapter(main: HTMLElement, data: ChapterData): () => void {
     const v = Number(a.dataset.verse);
     history.replaceState(history.state, "", `#v${v}`);
     if (player.current?.id === data.id) player.playVerse(v);
-    else player.load(data, { autoplay: true, start: verseStart(v) });
+    else if (!unavailable()) player.load(data, { autoplay: true, start: verseStart(v) });
   });
+
+  const dlBtn = main.querySelector<HTMLButtonElement>('button[data-dl="chapter"]');
+  const unbindDl = dlBtn ? bindDownloadButton(dlBtn, [data]) : () => {};
+  const navLinks = [...main.querySelectorAll<HTMLAnchorElement>(".chapter-nav a")];
 
   let marked: HTMLAnchorElement | undefined;
   const render = () => {
@@ -62,6 +79,10 @@ function bindChapter(main: HTMLElement, data: ChapterData): () => void {
     const bar = document.getElementById("player")!;
     big.setAttribute("aria-label", (playing ? bar.dataset.tPause : bar.dataset.tPlay) ?? "");
     big.classList.toggle("playing", playing);
+    const off = unavailable();
+    big.setAttribute("aria-disabled", String(off));
+    if (note) note.hidden = !off;
+    markTiles(navLinks);
 
     const v = mine ? player.currentVerse() : hashVerse();
     const link = v !== null ? verseLinks.get(v) : undefined;
@@ -77,7 +98,11 @@ function bindChapter(main: HTMLElement, data: ChapterData): () => void {
   // Warm the cache for the next chapter's page.
   if (data.next) setTimeout(() => fetchPage(data.next!).catch(() => {}), 1500);
 
-  return player.subscribe(render);
+  const unsubs = [player.subscribe(render), downloads.subscribe(render), onConnectivity(render)];
+  return () => {
+    unsubs.forEach((fn) => fn());
+    unbindDl();
+  };
 }
 
 /** Scroll the element into view only if it's off-screen (or hidden by the player bar). */
@@ -165,7 +190,22 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
 });
 
+// ---- offline ---------------------------------------------------------------
+
+const updateConnectivity = () => document.body.classList.toggle("is-offline", isOffline());
+onConnectivity(updateConnectivity);
+updateConnectivity();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("service worker", e));
+}
+
+// Keep downloaded chapters up to date (after the page has settled).
+const sync = () => setTimeout(() => downloads.sync().catch((e) => console.warn("sync", e)), 2000);
+addEventListener("online", sync);
+
 // ---- start -----------------------------------------------------------------
 
 player.restore();
 bindPage();
+sync();

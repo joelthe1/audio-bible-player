@@ -8,5 +8,6 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["web/src"]
+  "include": ["web/src"],
+  "exclude": ["web/src/sw.ts"]
 }

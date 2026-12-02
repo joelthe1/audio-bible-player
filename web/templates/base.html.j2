@@ -4,9 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="{{ theme_light }}" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="{{ theme_dark }}" media="(prefers-color-scheme: dark)">
+  <meta name="ab-build" content="{{ build_id }}">
   <title>{% block title %}{{ t.site_title }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ assets.css }}">
+  <link rel="icon" href="{{ assets.icons['icon-32'] }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ assets.icons['apple-touch-icon'] }}">
+  <link rel="manifest" href="{{ assets.webmanifest }}">
   <script type="module" src="{{ assets.js }}"></script>
+  <script type="application/json" id="i18n">{{ t|tojson }}</script>
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -17,12 +24,19 @@
     <symbol id="i-forward" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4"/><text x="12" y="15.5" font-size="7.5" font-family="system-ui,sans-serif" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">10</text></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 6h2v12H7zM19 6.5v11a.8.8 0 0 1-1.24.67L10 13a1.2 1.2 0 0 1 0-2l7.76-5.17A.8.8 0 0 1 19 6.5z"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 6h2v12h-2zM5 6.5v11a.8.8 0 0 0 1.24.67L14 13a1.2 1.2 0 0 0 0-2L6.24 5.83A.8.8 0 0 0 5 6.5z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="8" rx="1.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4.5 7h15M10 11v6m4-6v6M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5M9.5 7V4.5h5V7"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2.5 9a14 14 0 0 1 19 0M6 12.5a9 9 0 0 1 12 0M9.5 16a4 4 0 0 1 5 0M12 19.5h.01M3 3l18 18"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
   </svg>
 
   <header class="site-header">
-    {% block header %}<a class="home" href="/">{{ t.site_title }}</a>{% endblock %}
+    <div class="header-start">{% block header %}<a class="home" href="/">{{ t.site_title }}</a>{% endblock %}</div>
+    <span class="offline-indicator" title="{{ t.offline }}"><svg role="img" aria-label="{{ t.offline }}"><use href="#i-offline"/></svg></span>
+    <a class="storage-link" href="/storage/" aria-label="{{ t.storage }}" title="{{ t.storage }}"><svg aria-hidden="true"><use href="#i-download"/></svg></a>
   </header>
 
   <main id="main" tabindex="-1">

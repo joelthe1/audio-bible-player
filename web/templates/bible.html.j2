@@ -1,13 +1,18 @@
 {% extends "base.html.j2" %}
+{% from "_macros.html.j2" import dl_button %}
 {% block title %}{{ bible.name }}{% endblock %}
 {% block main %}
-<h1 class="page-title">{{ bible.name }}</h1>
-<nav aria-label="{{ t.books }}">
+<div class="title-row">
+  <h1 class="page-title">{{ bible.name }}</h1>
+  {{ dl_button("bible", bible=bible.id, with_size=True) }}
+</div>
+<nav aria-label="{{ t.books }}" data-bible="{{ bible.id }}">
   <ul class="book-list">
     {% for book in bible.books %}
     <li>
       <details id="{{ book.slug }}" name="books">
-        <summary><span lang="{{ book.name_lang }}">{{ book.name }}</span></summary>
+        <summary><span lang="{{ book.name_lang }}">{{ book.name }}</span><span class="mark" data-mark="{{ book.code }}"></span></summary>
+        <div class="book-tools">{{ dl_button("book", bible=bible.id, book=book.code, with_size=True) }}</div>
         <ol class="chapter-grid">
           {% for ch in book.chapters %}
           <li>{% if ch.available %}<a href="{{ ch.url }}" aria-label="{{ book.name }} {{ ch.n }}">{{ ch.n }}</a>{% else %}<span aria-disabled="true">{{ ch.n }}</span>{% endif %}</li>

@@ -1,0 +1,16 @@
+{% extends "base.html.j2" %}
+{% block title %}{{ t.storage }} · {{ t.site_title }}{% endblock %}
+{% block main %}
+<h1 class="page-title">{{ t.storage }}</h1>
+<div class="storage" data-storage>
+  <div class="usage" hidden>
+    <div class="meter"><span></span></div>
+    <p class="usage-text"></p>
+  </div>
+  <p class="hint ios-hint" hidden>{{ t.ios_hint }}</p>
+  <div class="storage-list"></div>
+  <p class="empty" hidden>{{ t.no_downloads }}</p>
+  <button type="button" class="text-button remove-all" hidden><svg aria-hidden="true"><use href="#i-trash"/></svg> {{ t.remove_all }}</button>
+</div>
+<script type="application/json" class="bibles-data">{{ bibles|tojson }}</script>
+{% endblock %}

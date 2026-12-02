@@ -1,5 +1,6 @@
 {
   "site_title": "Audio Bible",
+  "home": "Home",
   "bibles": "Bibles",
   "books": "Books",
   "chapter": "Chapter",
@@ -16,5 +17,24 @@
   "speed": "Playback speed",
   "seek": "Position",
   "player": "Player",
-  "no_audio": "Your browser cannot play this audio."
+  "no_audio": "Your browser cannot play this audio.",
+  "download": "Download",
+  "downloading": "Downloading {percent}%",
+  "downloaded": "Downloaded",
+  "remove_download": "Remove download",
+  "download_book": "Download book ({size})",
+  "download_bible": "Download all ({size})",
+  "cancel_download": "Cancel download",
+  "confirm_download": "Download {size}?",
+  "confirm_remove": "Remove downloaded audio?",
+  "storage": "Downloads",
+  "storage_used": "{used} used",
+  "storage_free": "{free} available",
+  "remove": "Remove",
+  "remove_all": "Remove all",
+  "no_downloads": "Nothing downloaded yet.",
+  "offline": "You're offline",
+  "offline_hint": "Only downloaded chapters are available.",
+  "not_downloaded": "Not downloaded",
+  "ios_hint": "Add this site to your Home Screen to keep downloads."
 }
