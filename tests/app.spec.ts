@@ -206,6 +206,32 @@ test("stale downloads are refreshed in the background", async ({ page }) => {
   }), { timeout: 15_000 }).toEqual({ audio: current, keys: [current] });
 });
 
+test("disabled Bibles are not published", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator(".bible-list a")).toHaveText(["Alpha", "Beta"]);
+  expect((await request.get("/gamma/")).status()).toBe(404);
+  expect((await request.get("/gamma/manifest.json")).status()).toBe(404);
+});
+
+test("analytics only load on the configured host", async ({ page, server }) => {
+  const beacons: string[] = [];
+  await page.route("https://static.cloudflareinsights.com/**", (route) => {
+    beacons.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
+  });
+
+  const res = await page.goto("/");
+  expect(await res!.headerValue("content-security-policy") ?? "").toBe("");  // dev server: no headers
+  await page.waitForLoadState("networkidle");
+  expect(beacons).toEqual([]);
+
+  // Same site via the configured host name.
+  await page.goto(server.url.replace("127.0.0.1", "localhost") + "/beta/");
+  await expect.poll(() => beacons.length).toBe(1);
+  const cfg = await page.locator("script[data-cf-beacon]").getAttribute("data-cf-beacon");
+  expect(JSON.parse(cfg!)).toEqual({ token: "test-token", spa: true });
+});
+
 test("installable: web manifest, icons and service worker", async ({ page, request }) => {
   await page.goto("/");
   const href = await page.locator('link[rel="manifest"]').getAttribute("href");

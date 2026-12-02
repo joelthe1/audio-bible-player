@@ -53,6 +53,46 @@ auto-advance offline, removal, background refresh of stale downloads and install
 Offline tests stop the test's own server in addition to `setOffline()`, because Playwright's
 offline emulation doesn't cover service-worker requests in every engine.
 
+## Deploying (Cloudflare)
+
+Production runs on a Cloudflare Worker at **https://bible.joelmath.io**:
+
+- Static files (`dist/` minus audio) are served as Workers static assets, with caching and
+  security headers from the generated `dist/_headers`.
+- Audio lives in the R2 bucket `audio-bible-audio` and is served by `worker/index.ts`, which
+  handles Range, `If-Range`, `If-None-Match` and `HEAD`. Static assets alone return `200` for
+  Range requests, which breaks streaming in Safari and seeking elsewhere.
+
+One-time setup:
+
+```sh
+npx wrangler login
+npx wrangler r2 bucket create audio-bible-audio   # after enabling R2 in the dashboard
+```
+
+Deploy:
+
+```sh
+npm run deploy          # build → upload changed audio to R2 → deploy Worker + assets
+uv run check-deploy https://bible.joelmath.io
+npm run preview         # same, but as a preview version (doesn't replace production)
+```
+
+`uv run r2-sync` uploads only audio whose encode key or size changed (tracked in
+`.r2-state/remote.json`); `--prune` also deletes objects no longer built, `--dry-run` shows the plan.
+
+Analytics: [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) (no cookies).
+Put the site token in `site.json` (`cloudflareAnalyticsToken`). The beacon is only loaded when
+the page runs on `host`, so local runs and tests never report; the CSP allows Cloudflare's
+analytics domains only when a token is set.
+
+Local Cloudflare-like run (Worker + local R2):
+
+```sh
+npm run cf:dev                              # syncs audio into local R2, serves on :8787
+uv run check-deploy http://localhost:8787
+```
+
 ## Adding a Bible
 
 Create `data/<Name>/` with audio in either layout, plus an optional `bible.json`:
@@ -66,6 +106,7 @@ Book codes are USFM (`MAT`, `1CO`, `REV`, …). Files that don't match are skipp
 
 ```json
 {
+  "enabled": true,           // false = keep in data/ but leave out of the site and deploys
   "name": "Osti",            // display name (default: folder name)
   "id": "osti",              // URL slug (default: lower-cased folder name)
   "layout": "verse-files",   // or "chapter-files" (auto-detected if omitted)

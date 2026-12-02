@@ -1,4 +1,5 @@
 {
+  "enabled": false,
   "name": "Osti",
   "layout": "verse-files",
   "bookNames": "te",

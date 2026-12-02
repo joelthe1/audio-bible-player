@@ -1,3 +1,4 @@
+import { loadAnalytics } from "./analytics";
 import { bindBiblePage, bindDownloadButton, isOffline, markTiles, onConnectivity } from "./dlui";
 import { downloads } from "./downloads";
 import { fetchPage, parse, readChapterData } from "./pages";
@@ -209,3 +210,4 @@ addEventListener("online", sync);
 player.restore();
 bindPage();
 sync();
+loadAnalytics();

@@ -7,6 +7,7 @@
   <meta name="theme-color" content="{{ theme_light }}" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="{{ theme_dark }}" media="(prefers-color-scheme: dark)">
   <meta name="ab-build" content="{{ build_id }}">
+  {% if analytics %}<meta name="ab-analytics" content='{{ analytics|tojson }}'>{% endif %}
   <title>{% block title %}{{ t.site_title }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ assets.css }}">
   <link rel="icon" href="{{ assets.icons['icon-32'] }}" type="image/png">

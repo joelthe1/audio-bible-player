@@ -2,9 +2,11 @@
 
 Alpha: verse-files layout (Opus/WebM clips named .mp3, like the real Osti data).
 Beta:  chapter-files layout (real MP3).
+Gamma: disabled (must not appear in the build).
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -39,8 +41,16 @@ def main() -> None:
         tone(beta / f"{book}_001.mp3", 4, 400 + 50 * i, ["-c:a", "libmp3lame", "-b:a", "64k"])
     (beta / "bible.json").write_text(json.dumps({"name": "Beta", "layout": "chapter-files", "bookNames": "ne"}))
 
+    # Gamma: present in data/ but disabled — must not be published.
+    tone(DATA / "Gamma" / "JUD_001.mp3", 2, 500, ["-c:a", "libmp3lame", "-b:a", "64k"])
+    (DATA / "Gamma" / "bible.json").write_text(json.dumps({"name": "Gamma", "enabled": False}))
+
+    # Analytics enabled for host "localhost" only (tests visit 127.0.0.1 by default).
+    site_json = WORK / "site.json"
+    site_json.write_text(json.dumps({"host": "localhost", "cloudflareAnalyticsToken": "test-token"}))
+
     subprocess.run(["uv", "run", "build", "--data", str(DATA), "--out", str(WORK / "dist")],
-                   check=True, stdout=sys.stderr)
+                   check=True, stdout=sys.stderr, env={**os.environ, "AB_SITE_JSON": str(site_json)})
 
 
 if __name__ == "__main__":

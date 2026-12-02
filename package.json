@@ -3,12 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
-    "test": "playwright test"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json && tsc --noEmit -p tsconfig.worker.json",
+    "test": "playwright test",
+    "deploy": "uv run build && uv run r2-sync && wrangler deploy",
+    "preview": "uv run build && uv run r2-sync && wrangler versions upload",
+    "cf:dev": "uv run r2-sync --local && wrangler dev --port 8787"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@playwright/test": "^1.65.2",
     "esbuild": "^0.28.2",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "wrangler": "^4.170.0"
   }
 }

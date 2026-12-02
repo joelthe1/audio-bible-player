@@ -56,6 +56,12 @@ def build_main() -> None:
     print("Pages")
     for b, _ in built:
         site.clean_pages(args.out, b.id)
+    # Disabled Bibles: remove their pages so they aren't published. Encoded audio stays in
+    # dist/<id>/audio as a cache (it is never uploaded without the Bible's manifest).
+    for bible_id in sources.disabled_bibles(args.data):
+        if (args.out / bible_id).exists():
+            site.clean_pages(args.out, bible_id)
+            print(f"  {bible_id}: disabled — pages removed (encoded audio kept as cache)")
     # Keep Bibles that exist in dist but weren't selected with --bible.
     if args.bible:
         others = [x for x in sources.load_bibles(args.data) if x.id not in args.bible]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 from functools import cache
@@ -122,6 +123,80 @@ def write_web_manifest(out: Path, t: dict, lang: str, icons: dict[str, str]) -> 
     return _versioned(out, "manifest.webmanifest")
 
 
+# ---- hosting (Cloudflare Workers static assets) -------------------------------
+
+ANALYTICS_SCRIPT = "https://static.cloudflareinsights.com"
+ANALYTICS_BEACON = "https://cloudflareinsights.com"
+
+
+def site_config() -> dict:
+    """Optional site.json: {"host": ..., "cloudflareAnalyticsToken": ...}.
+
+    AB_SITE_JSON may point to another file (used by the tests).
+    """
+    return _json(Path(os.environ.get("AB_SITE_JSON", ROOT / "site.json")))
+
+
+def analytics_config() -> dict | None:
+    cfg = site_config()
+    token, host = cfg.get("cloudflareAnalyticsToken"), cfg.get("host")
+    return {"token": token, "host": host} if token and host else None
+
+
+def csp(analytics: bool) -> str:
+    extra_script = f" {ANALYTICS_SCRIPT}" if analytics else ""
+    extra_connect = f" {ANALYTICS_BEACON}" if analytics else ""
+    return "; ".join([
+        "default-src 'self'",
+        f"script-src 'self'{extra_script}",
+        "style-src 'self'",
+        "img-src 'self'",
+        "media-src 'self'",
+        f"connect-src 'self'{extra_connect}",
+        "manifest-src 'self'",
+        "worker-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+    ])
+
+
+IMMUTABLE = "public, max-age=31536000, immutable"
+REVALIDATE = "no-cache"
+
+
+def write_hosting_files(out: Path) -> None:
+    """`_headers` (caching + security) and `.assetsignore` for Cloudflare.
+
+    Long-lived caching is only used for URLs that carry a ?v= content hash or encode key.
+    """
+    rules = [
+        ("/*", {
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+            "Content-Security-Policy": csp(analytics_config() is not None),
+        }),
+        ("/assets/*", {"Cache-Control": IMMUTABLE}),
+        ("/sw.js", {"Cache-Control": REVALIDATE}),
+        ("/manifest.webmanifest", {"Cache-Control": REVALIDATE}),
+        ("/*/manifest.json", {"Cache-Control": REVALIDATE}),
+    ]
+    lines = []
+    for path, headers in rules:
+        lines.append(path)
+        lines += [f"  {k}: {v}" for k, v in headers.items()]
+    (out / "_headers").write_text("\n".join(lines) + "\n")
+
+    # Audio is served from R2 by the Worker; the rest exist for the build only.
+    (out / ".assetsignore").write_text("\n".join([
+        "*/audio/",
+        "*.map",
+        ".DS_Store",
+    ]) + "\n")
+
+
 # ---- pages ------------------------------------------------------------------
 
 def render_site(out: Path, bibles: list[tuple[Bible, dict[tuple[str, int], dict]]]) -> None:
@@ -139,8 +214,10 @@ def render_site(out: Path, bibles: list[tuple[Bible, dict[tuple[str, int], dict]
     assets["icons"] = icons
 
     # Identifies this build's HTML; downloaded pages from older builds get refreshed.
-    build_id = _build_id(site_bibles, assets)
-    common = dict(assets=assets, build_id=build_id, theme_light=THEME_LIGHT, theme_dark=THEME_DARK)
+    analytics = analytics_config()
+    build_id = _build_id(site_bibles, {**assets, "analytics": analytics})
+    common = dict(assets=assets, build_id=build_id, theme_light=THEME_LIGHT, theme_dark=THEME_DARK,
+                  analytics=analytics)
 
     def write(rel: str, html: str) -> None:
         path = out / rel / "index.html" if rel else out / "index.html"
@@ -154,6 +231,8 @@ def render_site(out: Path, bibles: list[tuple[Bible, dict[tuple[str, int], dict]
     bible_list = [{"id": b["id"], "name": b["name"]} for b in site_bibles]
     write("storage", render("storage.html.j2", home_lang, bibles=bible_list))
     write("offline", render("offline.html.j2", home_lang))
+    (out / "404.html").write_text(render("404.html.j2", home_lang))
+    write_hosting_files(out)
 
     for bible in site_bibles:
         ctx = dict(bible=bible)
@@ -240,10 +319,14 @@ def _manifest(bible: dict) -> dict:
 
 
 def clean_pages(out: Path, bible_id: str) -> None:
-    """Remove generated pages for a Bible but keep encoded audio."""
+    """Remove generated pages and manifest for a Bible but keep its encoded audio."""
     root = out / bible_id
     if not root.exists():
         return
     for child in root.iterdir():
-        if child.is_dir() and child.name != "audio":
+        if child.name == "audio":
+            continue
+        if child.is_dir():
             shutil.rmtree(child)
+        else:
+            child.unlink()

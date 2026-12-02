@@ -36,5 +36,6 @@
   "offline": "You're offline",
   "offline_hint": "Only downloaded chapters are available.",
   "not_downloaded": "Not downloaded",
-  "ios_hint": "Add this site to your Home Screen to keep downloads."
+  "ios_hint": "Add this site to your Home Screen to keep downloads.",
+  "not_found": "Page not found"
 }

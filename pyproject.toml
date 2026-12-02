@@ -8,6 +8,8 @@ dependencies = ["jinja2>=3.1", "pillow>=10"]
 [project.scripts]
 build = "audiobible.cli:build_main"
 serve = "audiobible.cli:serve_main"
+check-deploy = "audiobible.check:main"
+r2-sync = "audiobible.r2sync:main"
 
 [build-system]
 requires = ["hatchling"]

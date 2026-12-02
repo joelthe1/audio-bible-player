@@ -45,16 +45,27 @@ class Bible:
         return sorted(self.chapters, key=lambda b: canon.ORDER[b])
 
 
+def _config(root: Path) -> dict:
+    cfg_path = root / "bible.json"
+    return json.loads(cfg_path.read_text()) if cfg_path.exists() else {}
+
+
+def _roots(data_dir: Path) -> list[Path]:
+    return sorted(p for p in data_dir.iterdir() if p.is_dir() and not p.name.startswith("."))
+
+
 def load_bibles(data_dir: Path) -> list[Bible]:
-    bibles = []
-    for root in sorted(p for p in data_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
-        bibles.append(load_bible(root))
-    return bibles
+    """All enabled Bibles (set "enabled": false in bible.json to leave one out)."""
+    return [load_bible(root) for root in _roots(data_dir) if _config(root).get("enabled", True)]
+
+
+def disabled_bibles(data_dir: Path) -> list[str]:
+    """URL ids of Bibles present in data/ but disabled."""
+    return [_config(r).get("id", r.name.lower()) for r in _roots(data_dir) if not _config(r).get("enabled", True)]
 
 
 def load_bible(root: Path) -> Bible:
-    cfg_path = root / "bible.json"
-    cfg = json.loads(cfg_path.read_text()) if cfg_path.exists() else {}
+    cfg = _config(root)
     bible = Bible(
         id=cfg.get("id", root.name.lower()),
         name=cfg.get("name", root.name),

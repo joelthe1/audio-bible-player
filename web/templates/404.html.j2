@@ -1,0 +1,8 @@
+{% extends "base.html.j2" %}
+{% block title %}{{ t.not_found }} · {{ t.site_title }}{% endblock %}
+{% block main %}
+<div class="offline-page">
+  <h1 class="page-title">{{ t.not_found }}</h1>
+  <p><a href="/">{{ t.home }}</a></p>
+</div>
+{% endblock %}
